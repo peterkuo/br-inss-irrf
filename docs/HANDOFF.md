@@ -50,3 +50,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs br-inss-irrf
 ## 已知限制與下一步
 - 本試算聚焦 CLT 月薪 INSS 與 IRRF（含扶養親屬與其他法定扣除），不含 FGTS（由雇主提撥）、交通券（VT）、餐券（VR）、第 13 個月薪資或工會會費。
 - 待 GH 發布員統一建倉與上線；日後轉正（移除 `Beta`）前須通過 5 角色黑盒假人驗貨（Persona QA）並補充 18 語系 UI 與實機安裝測試。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T01:18:53.561Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/br-inss-irrf（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/br-inss-irrf/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs br-inss-irrf --sync --queue` 投遞至 `webApps` 待合批收錄。
