@@ -1,0 +1,1844 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="BR INSS &amp; IRRF Net Salary — offline Brazilian CLT payroll calculator with progressive INSS brackets (7.5%–14% up to ceiling) and IRRF legal deductions vs. desconto simplificado comparison (2025–2026).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BR INSS &amp; IRRF Net Salary">
+  <meta property="og:description" content="Calculate Brazilian CLT net salary offline with progressive INSS (7.5%–14%) and IRRF comparison (legal deductions vs. desconto simplificado).">
+  <title>BR INSS &amp; IRRF Net Salary</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #1d5c45;
+  --accent-soft: #e4efe9;
+  --warn: #8a5a14;
+  --warn-soft: #faf1df;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill, .tag-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-pill[data-status="legal"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.tag-pill {
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#netValue {
+  font-size: clamp(2.05rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.hero-stat {
+  display: grid;
+  gap: 2px;
+}
+
+.hero-stat strong {
+  font-size: 0.98rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill-sm {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-sm small {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.pill-sm[aria-pressed="true"] small {
+  color: #e4efe9;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.section-head, .chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cmp-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.cmp-box[data-active="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.cmp-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cmp-top strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.cmp-top small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.win-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.win-badge[hidden] { display: none }
+
+.cmp-dl {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.cmp-dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.cmp-dl dt {
+  color: var(--muted);
+}
+
+.cmp-dl dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.slice-table {
+  display: grid;
+  gap: 4px;
+  font-size: 0.84rem;
+}
+
+.slice-row {
+  display: grid;
+  grid-template-columns: 1.5fr 0.6fr 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.slice-row[data-active="false"] {
+  opacity: 0.52;
+}
+
+.slice-head {
+  background: transparent;
+  border: 0;
+  padding: 2px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.slice-row span:nth-child(n+2) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-gross { border-top: 2px dashed #9d998b; height: 0 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#curveSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .compare-grid { grid-template-columns: 1fr }
+  .slice-row { grid-template-columns: 1.3fr 0.55fr 0.9fr 0.9fr; font-size: 0.78rem; padding: 6px 8px }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">BR INSS &amp; IRRF Net Salary</strong>
+          <span class="region-badge" data-text="regionBadge">BR Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated monthly net salary</span>
+        <span id="statusPill" class="status-pill" data-status="simplificado">Desconto simplificado wins</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netValue" dir="ltr">R$ 0,00</output>
+        <span id="netSub" class="sub-metric num"></span>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="muted" data-text="heroInss">INSS</span>
+          <strong id="heroInss" class="num" dir="ltr">−R$ 0,00</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="muted" data-text="heroIrrf">IRRF</span>
+          <strong id="heroIrrf" class="num" dir="ltr">−R$ 0,00</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="muted" data-text="heroSavings">IRRF saved</span>
+          <strong id="heroSavings" class="num accent-text" dir="ltr">R$ 0,00</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="yearLabel">Official tax &amp; INSS table</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-year="2026" data-text="year2026">2026 (Lei 15.270 · R$ 5k exempt)</button>
+          <button type="button" class="mode-btn" data-year="2025" data-text="year2025">2025 (May+ baseline)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="gross" class="label" data-text="grossLabel">Monthly gross salary (BRL)</label>
+        <div class="stepper">
+          <button id="grossDown" type="button" aria-label="-250">−250</button>
+          <input id="gross" type="number" inputmode="decimal" min="0" max="100000" step="50" value="6000">
+          <button id="grossUp" type="button" aria-label="+250">+250</button>
+        </div>
+        <input id="grossRange" type="range" min="1500" max="15000" step="50" value="6000" aria-label="Gross salary slider">
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="presetsLabel">Quick gross salary presets</span>
+        <div class="preset-row" role="group">
+          <button type="button" class="pill-sm" data-preset="min"><span id="presetMinVal">R$ 1.621</span> <small data-text="presetMin">Min. wage</small></button>
+          <button type="button" class="pill-sm" data-preset="3500"><span>R$ 3.500</span></button>
+          <button type="button" class="pill-sm" data-preset="5000"><span>R$ 5.000</span></button>
+          <button type="button" class="pill-sm" data-preset="teto"><span id="presetTetoVal">R$ 8.476</span> <small data-text="presetTeto">INSS cap</small></button>
+          <button type="button" class="pill-sm" data-preset="12000"><span>R$ 12.000</span></button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="dependents" class="label" data-text="depLabel">IRRF dependents</label>
+          <div class="stepper">
+            <button id="depDown" type="button" aria-label="-1">−1</button>
+            <input id="dependents" type="number" inputmode="numeric" min="0" max="20" step="1" value="0">
+            <button id="depUp" type="button" aria-label="+1">+1</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="otherDed" class="label" data-text="otherDedLabel">Other legal deductions (BRL)</label>
+          <div class="stepper">
+            <button id="otherDown" type="button" aria-label="-100">−100</button>
+            <input id="otherDed" type="number" inputmode="decimal" min="0" max="50000" step="50" value="0">
+            <button id="otherUp" type="button" aria-label="+100">+100</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card compare-card">
+      <div class="section-head">
+        <h2 class="section-title" data-text="compareTitle">IRRF: Legal Deductions vs. Desconto Simplificado</h2>
+      </div>
+      <div class="compare-grid">
+        <article id="cardLegal" class="cmp-box" data-active="false">
+          <div class="cmp-top">
+            <div>
+              <strong data-text="legalTitle">Legal Deductions</strong>
+              <small data-text="legalSub">INSS + dependents + other</small>
+            </div>
+            <span id="badgeLegal" class="win-badge" data-text="badgeApplied" hidden>Applied</span>
+          </div>
+          <dl class="cmp-dl">
+            <div><dt data-text="lblDeduction">Deduction</dt><dd id="legalDed" class="num" dir="ltr">R$ 0,00</dd></div>
+            <div><dt data-text="lblBase">Taxable base</dt><dd id="legalBase" class="num" dir="ltr">R$ 0,00</dd></div>
+            <div><dt data-text="lblIrrfDue">IRRF due</dt><dd id="legalTax" class="num" dir="ltr">R$ 0,00</dd></div>
+          </dl>
+        </article>
+
+        <article id="cardSimp" class="cmp-box" data-active="false">
+          <div class="cmp-top">
+            <div>
+              <strong data-text="simpTitle">Desconto Simplificado</strong>
+              <small data-text="simpSub">Flat R$ 607.20 alternative</small>
+            </div>
+            <span id="badgeSimp" class="win-badge" data-text="badgeApplied" hidden>Applied</span>
+          </div>
+          <dl class="cmp-dl">
+            <div><dt data-text="lblDeduction">Deduction</dt><dd id="simpDed" class="num" dir="ltr">R$ 0,00</dd></div>
+            <div><dt data-text="lblBase">Taxable base</dt><dd id="simpBase" class="num" dir="ltr">R$ 0,00</dd></div>
+            <div><dt data-text="lblIrrfDue">IRRF due</dt><dd id="simpTax" class="num" dir="ltr">R$ 0,00</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="card inss-card">
+      <div class="section-head">
+        <h2 class="section-title" data-text="inssTitle">Progressive INSS Breakdown (7.5% – 14%)</h2>
+        <span id="inssTag" class="tag-pill num"></span>
+      </div>
+      <div class="slice-table" role="table" aria-label="Progressive INSS slices">
+        <div class="slice-row slice-head" role="row">
+          <span role="columnheader" data-text="colBracket">Bracket</span>
+          <span role="columnheader" data-text="colRate">Rate</span>
+          <span role="columnheader" data-text="colBase">Slice base</span>
+          <span role="columnheader" data-text="colContrib">INSS</span>
+        </div>
+        <div id="inssSlices"></div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="section-title" data-text="chartTitle">Net Take-Home Curve (R$ 1.5k – R$ 15k)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendNet">Net salary</span></span>
+          <span class="leg-item"><i class="swatch swatch-gross"></i><span data-text="chartLegendGross">100% gross</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="curveSvg" viewBox="0 0 640 220" role="img" aria-label="Net salary curve"></svg>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-inss-irrf&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Brazil-specific app: UI supports Portuguese (pt) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "BR INSS & IRRF Net Salary",
+    "regionBadge": "BR Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Estimated monthly net salary",
+    "statusExempt": "IRRF exempt",
+    "statusSimplificado": "Desconto simplificado wins",
+    "statusLegal": "Legal deductions win",
+    "effectiveDiscount": "Total deductions: {pct}%",
+    "netShare": "{pct}% take-home",
+    "heroInss": "INSS",
+    "heroIrrf": "IRRF",
+    "heroSavings": "IRRF saved",
+    "presetsLabel": "Quick gross salary presets",
+    "presetMin": "Min. wage",
+    "presetTeto": "INSS cap",
+    "yearLabel": "Official tax & INSS table",
+    "year2026": "2026 (Lei 15.270 · R$ 5k exempt)",
+    "year2025": "2025 (May+ baseline)",
+    "grossLabel": "Monthly gross salary (BRL)",
+    "depLabel": "IRRF dependents",
+    "otherDedLabel": "Other legal deductions (BRL)",
+    "compareTitle": "IRRF: Legal Deductions vs. Desconto Simplificado",
+    "badgeApplied": "Applied",
+    "legalTitle": "Legal Deductions",
+    "legalSub": "INSS + dependents + other",
+    "simpTitle": "Desconto Simplificado",
+    "simpSub": "Flat R$ 607.20 alternative",
+    "lblDeduction": "Deduction",
+    "lblBase": "Taxable base",
+    "lblIrrfDue": "IRRF due",
+    "inssTitle": "Progressive INSS Breakdown (7.5% – 14%)",
+    "inssCapTag": "Capped at INSS ceiling",
+    "inssActiveTag": "Effective {pct}%",
+    "colBracket": "Bracket",
+    "colRate": "Rate",
+    "colBase": "Slice base",
+    "colContrib": "INSS",
+    "chartTitle": "Net Take-Home Curve (R$ 1.5k – R$ 15k)",
+    "chartLegendNet": "Net salary",
+    "chartLegendGross": "100% gross",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local calculation reference only (Brazil 2025–2026 tables). Not official legal, tax, or financial advice.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Brazilian CLT payroll estimation (BR). Uses official Portaria MPS/MF nº 13/2026 (min. R$ 1,621.00; ceiling R$ 8,475.55), Portaria MPS/MF nº 6/2025 (min. R$ 1,518.00; ceiling R$ 8,157.41), Receita Federal IRRF brackets with R$ 607.20 Desconto Simplificado and R$ 189.59/dependent, and Lei nº 15.270/2025 (2026 exemption up to R$ 5,000 and taper to R$ 7,350). Does not include FGTS, VT, VR, or union fees. For local reference only — not official legal, tax, or financial advice.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "BR INSS & IRRF ({year})\nGross: {gross} · Dependents: {deps}\nINSS: −{inss} · IRRF ({method}): −{irrf}\nEstimated net salary: {net}"
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "INSS e IRRF Líquido",
+    "regionBadge": "Brasil · BR",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda e Regras",
+    "close": "Fechar",
+    "heroLabel": "Salário líquido mensal estimado",
+    "statusExempt": "Isento de IRRF",
+    "statusSimplificado": "Desconto simplificado vence",
+    "statusLegal": "Deduções legais vencem",
+    "effectiveDiscount": "Desconto total: {pct}%",
+    "netShare": "{pct}% líquido",
+    "heroInss": "INSS",
+    "heroIrrf": "IRRF",
+    "heroSavings": "Economia no IRRF",
+    "presetsLabel": "Atalhos de salário bruto",
+    "presetMin": "Mínimo",
+    "presetTeto": "Teto INSS",
+    "yearLabel": "Tabela oficial (INSS e IRRF)",
+    "year2026": "2026 (Lei 15.270 · Isenção R$ 5 mil)",
+    "year2025": "2025 (Padrão Mai+)",
+    "grossLabel": "Salário bruto mensal (R$)",
+    "depLabel": "Dependentes no IRRF",
+    "otherDedLabel": "Outras deduções legais (R$)",
+    "compareTitle": "IRRF: Deduções Legais vs. Desconto Simplificado",
+    "badgeApplied": "Aplicado",
+    "legalTitle": "Deduções Legais",
+    "legalSub": "INSS + dependentes + outras",
+    "simpTitle": "Desconto Simplificado",
+    "simpSub": "Alternativa fixa de R$ 607,20",
+    "lblDeduction": "Dedução",
+    "lblBase": "Base de cálculo",
+    "lblIrrfDue": "IRRF devido",
+    "inssTitle": "Detalhamento Progressivo do INSS (7,5% – 14%)",
+    "inssCapTag": "Limitado ao teto do INSS",
+    "inssActiveTag": "Alíquota efetiva {pct}%",
+    "colBracket": "Faixa",
+    "colRate": "Alíquota",
+    "colBase": "Parcela tributada",
+    "colContrib": "INSS",
+    "chartTitle": "Curva de Salário Líquido (R$ 1,5 mil – R$ 15 mil)",
+    "chartLegendNet": "Líquido",
+    "chartLegendGross": "100% bruto",
+    "copySummary": "Copiar resumo",
+    "reset": "Restaurar",
+    "copied": "Resumo copiado para a área de transferência.",
+    "copyFallback": "Falha ao copiar. Selecione e copie da tela.",
+    "resetDone": "Valores restaurados.",
+    "undo": "Desfazer",
+    "disclaimerShort": "Apenas simulação local para referência (tabelas Brasil 2025–2026). Não constitui parecer jurídico, contábil ou fiscal oficial.",
+    "regionHeading": "Região Aplicável e Aviso Legal",
+    "regionNotice": "Desenvolvido exclusivamente para CLT no Brasil (BR). Adota as tabelas oficiais da Portaria MPS/MF nº 13/2026 (mínimo R$ 1.621,00; teto R$ 8.475,55), Portaria MPS/MF nº 6/2025 (mínimo R$ 1.518,00; teto R$ 8.157,41), tabela progressiva da Receita Federal com Desconto Simplificado de R$ 607,20 e R$ 189,59 por dependente, além da isenção até R$ 5.000 e redutor até R$ 7.350 da Lei nº 15.270/2025 (tabela 2026). Não inclui FGTS, VT, VR ou descontos sindicais. Apenas referência local — não substitui orientação contábil, jurídica ou fiscal oficial.",
+    "share": "Compartilhar",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "summaryTemplate": "Cálculo INSS e IRRF ({year})\nBruto: {gross} · Dependentes: {deps}\nINSS: −{inss} · IRRF ({method}): −{irrf}\nSalário líquido estimado: {net}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Brazil progressive INSS & IRRF net salary engine (2025 & 2026 official tables).
+// Sources:
+// - 2026 INSS: Portaria Interministerial MPS/MF nº 13/2026 (Salário mínimo R$ 1.621,00; Teto R$ 8.475,55)
+// - 2025 INSS: Portaria Interministerial MPS/MF nº 6/2025 (Salário mínimo R$ 1.518,00; Teto R$ 8.157,41)
+// - IRRF (May 2025–2026): Receita Federal progressive table + Desconto Simplificado R$ 607,20 + Dependente R$ 189,59
+// - 2026 Exemption & Transition Reducer: Lei nº 15.270/2025 (0 IRRF up to R$ 5.000,00; linear taper up to R$ 7.350,00)
+
+const CHART_MIN = 1500;
+const CHART_MAX = 15000;
+const CHART_STEP = 250;
+
+const TAX_TABLES = Object.freeze({
+  '2026': Object.freeze({
+    year: '2026',
+    minWage: 1621.00,
+    inssCeiling: 8475.55,
+    inssBrackets: Object.freeze([
+      Object.freeze({ upTo: 1621.00, rate: 0.075, deduct: 0.00 }),
+      Object.freeze({ upTo: 2902.84, rate: 0.090, deduct: 24.32 }),
+      Object.freeze({ upTo: 4354.27, rate: 0.120, deduct: 111.40 }),
+      Object.freeze({ upTo: 8475.55, rate: 0.140, deduct: 198.49 })
+    ]),
+    irrfBrackets: Object.freeze([
+      Object.freeze({ upTo: 2428.80, rate: 0.000, deduct: 0.00 }),
+      Object.freeze({ upTo: 2826.65, rate: 0.075, deduct: 182.16 }),
+      Object.freeze({ upTo: 3751.05, rate: 0.150, deduct: 394.16 }),
+      Object.freeze({ upTo: 4664.68, rate: 0.225, deduct: 675.49 }),
+      Object.freeze({ upTo: Infinity, rate: 0.275, deduct: 908.73 })
+    ]),
+    simplifiedDiscount: 607.20,
+    dependentValue: 189.59,
+    lei15270: true
+  }),
+  '2025': Object.freeze({
+    year: '2025',
+    minWage: 1518.00,
+    inssCeiling: 8157.41,
+    inssBrackets: Object.freeze([
+      Object.freeze({ upTo: 1518.00, rate: 0.075, deduct: 0.00 }),
+      Object.freeze({ upTo: 2793.88, rate: 0.090, deduct: 22.77 }),
+      Object.freeze({ upTo: 4190.83, rate: 0.120, deduct: 106.59 }),
+      Object.freeze({ upTo: 8157.41, rate: 0.140, deduct: 190.40 })
+    ]),
+    irrfBrackets: Object.freeze([
+      Object.freeze({ upTo: 2428.80, rate: 0.000, deduct: 0.00 }),
+      Object.freeze({ upTo: 2826.65, rate: 0.075, deduct: 182.16 }),
+      Object.freeze({ upTo: 3751.05, rate: 0.150, deduct: 394.16 }),
+      Object.freeze({ upTo: 4664.68, rate: 0.225, deduct: 675.49 }),
+      Object.freeze({ upTo: Infinity, rate: 0.275, deduct: 908.73 })
+    ]),
+    simplifiedDiscount: 607.20,
+    dependentValue: 189.59,
+    lei15270: false
+  })
+});
+
+function round2(n) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const taxYear = input.taxYear === '2025' ? '2025' : '2026';
+  const grossSalary = round2(clampNumber(input.grossSalary, 0, 100000, 6000));
+  const dependents = Math.round(clampNumber(input.dependents, 0, 20, 0));
+  const otherDeductions = round2(clampNumber(input.otherDeductions, 0, 50000, 0));
+  return { taxYear, grossSalary, dependents, otherDeductions };
+}
+
+function computeINSS(gross, table) {
+  const g = Math.max(0, round2(Number(gross) || 0));
+  const cappedGross = Math.min(g, table.inssCeiling);
+  const slices = [];
+  let prevTop = 0;
+  let activeRate = 0;
+  let activeDeduct = 0;
+
+  for (const b of table.inssBrackets) {
+    const sliceBase = Math.max(0, round2(Math.min(cappedGross, b.upTo) - prevTop));
+    const sliceTax = round2(sliceBase * b.rate);
+    slices.push({
+      from: prevTop === 0 ? 0 : round2(prevTop + 0.01),
+      upTo: b.upTo,
+      rate: b.rate,
+      base: sliceBase,
+      amount: sliceTax,
+      active: cappedGross > prevTop
+    });
+    if (cappedGross > prevTop) {
+      activeRate = b.rate;
+      activeDeduct = b.deduct;
+    }
+    prevTop = b.upTo;
+  }
+
+  const total = g <= 0 ? 0 : Math.max(0, round2(cappedGross * activeRate - activeDeduct));
+  const effectiveRate = g > 0 ? total / g : 0;
+  return {
+    total,
+    effectiveRate,
+    marginalRate: activeRate,
+    capped: g > table.inssCeiling,
+    ceiling: table.inssCeiling,
+    slices
+  };
+}
+
+function computeTableIRRF(base, table) {
+  const b = Math.max(0, round2(base));
+  for (const row of table.irrfBrackets) {
+    if (b <= row.upTo) {
+      const tax = Math.max(0, round2(b * row.rate - row.deduct));
+      return { base: b, rate: row.rate, deduct: row.deduct, tax };
+    }
+  }
+  const last = table.irrfBrackets[table.irrfBrackets.length - 1];
+  return {
+    base: b,
+    rate: last.rate,
+    deduct: last.deduct,
+    tax: Math.max(0, round2(b * last.rate - last.deduct))
+  };
+}
+
+function computeLei15270Reducer(gross, tableTax, table) {
+  if (!table.lei15270 || tableTax <= 0) return 0;
+  if (gross <= 5000) return Math.min(312.89, tableTax);
+  if (gross <= 7350) {
+    const red = Math.max(0, round2(978.62 - 0.133145 * gross));
+    return Math.min(tableTax, red);
+  }
+  return 0;
+}
+
+function evaluateSalary(config = {}) {
+  const cfg = normalizeConfig(config);
+  const table = TAX_TABLES[cfg.taxYear];
+  const gross = cfg.grossSalary;
+  const inss = computeINSS(gross, table);
+
+  const dependentDeduction = round2(cfg.dependents * table.dependentValue);
+  const legalDeduction = round2(inss.total + dependentDeduction + cfg.otherDeductions);
+  const simplifiedDeduction = gross > 0 ? table.simplifiedDiscount : 0;
+
+  const legalBase = Math.max(0, round2(gross - legalDeduction));
+  const simplifiedBase = Math.max(0, round2(gross - simplifiedDeduction));
+
+  const legalRaw = computeTableIRRF(legalBase, table);
+  const simplifiedRaw = computeTableIRRF(simplifiedBase, table);
+
+  const legalReducer = computeLei15270Reducer(gross, legalRaw.tax, table);
+  const simplifiedReducer = computeLei15270Reducer(gross, simplifiedRaw.tax, table);
+
+  const legalFinalTax = Math.max(0, round2(legalRaw.tax - legalReducer));
+  const simplifiedFinalTax = Math.max(0, round2(simplifiedRaw.tax - simplifiedReducer));
+
+  const legalOption = {
+    deduction: legalDeduction,
+    base: legalBase,
+    rate: legalRaw.rate,
+    tableTax: legalRaw.tax,
+    reducer: legalReducer,
+    tax: legalFinalTax
+  };
+  const simplifiedOption = {
+    deduction: simplifiedDeduction,
+    base: simplifiedBase,
+    rate: simplifiedRaw.rate,
+    tableTax: simplifiedRaw.tax,
+    reducer: simplifiedReducer,
+    tax: simplifiedFinalTax
+  };
+
+  // Pick the lower resulting tax; on tie, prefer legal deductions if >= simplified, else simplified.
+  const useSimplified = simplifiedOption.tax < legalOption.tax ||
+    (simplifiedOption.tax === legalOption.tax && simplifiedDeduction > legalDeduction);
+  const chosen = useSimplified ? simplifiedOption : legalOption;
+  const other = useSimplified ? legalOption : simplifiedOption;
+  const savings = round2(Math.max(0, other.tax - chosen.tax));
+
+  const irrf = chosen.tax;
+  const totalDiscounts = round2(inss.total + irrf);
+  const net = Math.max(0, round2(gross - totalDiscounts));
+  const effectiveDiscountRate = gross > 0 ? totalDiscounts / gross : 0;
+  const netRatio = gross > 0 ? net / gross : 1;
+
+  return {
+    config: cfg,
+    table,
+    gross,
+    inss,
+    irrf,
+    irrfMethod: irrf === 0 ? 'exempt' : (useSimplified ? 'simplificado' : 'legal'),
+    irrfChosenKey: useSimplified ? 'simplificado' : 'legal',
+    legalOption,
+    simplifiedOption,
+    dependentDeduction,
+    savings,
+    totalDiscounts,
+    net,
+    effectiveDiscountRate,
+    netRatio
+  };
+}
+
+function computeSalaryCurve(config = {}) {
+  const cfg = normalizeConfig(config);
+  const points = [];
+  for (let g = CHART_MIN; g <= CHART_MAX; g += CHART_STEP) {
+    const ev = evaluateSalary({ ...cfg, grossSalary: g });
+    points.push({
+      gross: g,
+      net: ev.net,
+      inss: ev.inss.total,
+      irrf: ev.irrf,
+      method: ev.irrfChosenKey
+    });
+  }
+  return points;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    CHART_MIN,
+    CHART_MAX,
+    CHART_STEP,
+    TAX_TABLES,
+    round2,
+    normalizeConfig,
+    computeINSS,
+    computeTableIRRF,
+    evaluateSalary,
+    computeSalaryCurve
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'br-inss-irrf.language';
+const stateKey = 'br-inss-irrf.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  taxYear: '2026',
+  grossSalary: 6000,
+  dependents: 0,
+  otherDeductions: 0
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:br-inss-irrf:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:br-inss-irrf:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+const brlFormatter = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
+function formatBRL(amount) {
+  return 'R$ ' + brlFormatter.format(Math.max(0, Number(amount) || 0));
+}
+
+function formatBRLShort(amount) {
+  return 'R$ ' + Math.round(amount).toLocaleString('pt-BR');
+}
+
+function formatPct(ratio) {
+  return (ratio * 100).toFixed(1).replace('.', ',');
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:br-inss-irrf:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'br-inss-irrf', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:br-inss-irrf:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:br-inss-irrf:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(result) {
+  const svg = el('curveSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 220;
+  const pad = { top: 26, right: 20, bottom: 26, left: 56 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const minG = CHART_MIN;
+  const maxG = CHART_MAX;
+  const minN = 1000;
+  const maxN = 15000;
+
+  const xOf = g => pad.left + ((Math.min(maxG, Math.max(minG, g)) - minG) / (maxG - minG)) * plotW;
+  const yOf = n => pad.top + (1 - (Math.min(maxN, Math.max(minN, n)) - minN) / (maxN - minN)) * plotH;
+
+  const nodes = [];
+  const curve = computeSalaryCurve(state);
+
+  // Horizontal gridlines
+  for (const val of [2500, 5000, 7500, 10000, 12500, 15000]) {
+    const y = yOf(val);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#5b665e', 'font-size': 10.5
+    }, (val / 1000).toFixed(val % 1000 ? 1 : 0) + 'k'));
+  }
+
+  // X-axis labels
+  for (const val of [1500, 3000, 5000, 7500, 10000, 12500, 15000]) {
+    const x = xOf(val);
+    nodes.push(svgEl('text', {
+      x, y: H - 7, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 10.5
+    }, (val / 1000).toFixed(val % 1000 ? 1 : 0) + 'k'));
+  }
+
+  // 100% gross diagonal reference
+  nodes.push(svgEl('line', {
+    x1: xOf(minG), y1: yOf(minG), x2: xOf(maxG), y2: yOf(maxG),
+    stroke: '#b7b4a6', 'stroke-width': 1.2, 'stroke-dasharray': '4 4'
+  }));
+
+  // Reference marker: 2026 R$ 5,000 IRRF exemption threshold (when 2026) & INSS ceiling
+  if (result.table.lei15270) {
+    const x5k = xOf(5000);
+    nodes.push(svgEl('line', {
+      x1: x5k, y1: pad.top, x2: x5k, y2: H - pad.bottom,
+      stroke: '#8a5a14', 'stroke-width': 1.2, 'stroke-dasharray': '3 3'
+    }));
+    nodes.push(svgEl('text', {
+      x: x5k, y: 15, 'text-anchor': 'middle', fill: '#8a5a14', 'font-size': 10.5, 'font-weight': 600
+    }, 'IRRF R$ 5k'));
+  }
+
+  const xCap = xOf(result.table.inssCeiling);
+  nodes.push(svgEl('line', {
+    x1: xCap, y1: pad.top, x2: xCap, y2: H - pad.bottom,
+    stroke: '#1d5c45', 'stroke-width': 1.2, 'stroke-dasharray': '3 3'
+  }));
+  nodes.push(svgEl('text', {
+    x: xCap, y: 15, 'text-anchor': 'middle', fill: '#1d5c45', 'font-size': 10.5, 'font-weight': 600
+  }, 'Teto INSS'));
+
+  // Net salary polyline
+  const pts = curve.map(p => `${xOf(p.gross).toFixed(1)},${yOf(p.net).toFixed(1)}`).join(' ');
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#1d5c45', 'stroke-width': 2.6,
+    'stroke-linejoin': 'round', points: pts
+  }));
+
+  // Active salary marker dot (clamped within chart bounds)
+  const gx = Math.min(maxG, Math.max(minG, result.gross));
+  const dotEval = evaluateSalary({ ...state, grossSalary: gx });
+  const cx = xOf(gx);
+  const cy = yOf(dotEval.net);
+  nodes.push(svgEl('line', {
+    x1: cx, y1: pad.top, x2: cx, y2: H - pad.bottom,
+    stroke: '#252f28', 'stroke-width': 1, 'stroke-opacity': 0.28
+  }));
+  nodes.push(svgEl('circle', {
+    cx, cy, r: 5.5,
+    fill: '#fffef9', stroke: '#1d5c45', 'stroke-width': 2.5
+  }));
+
+  svg.replaceChildren(...nodes);
+}
+
+function renderSlices(result) {
+  const container = el('inssSlices');
+  if (!container) return;
+  const rows = result.inss.slices.map(s => {
+    const row = document.createElement('div');
+    row.className = 'slice-row';
+    row.dataset.active = String(s.active);
+
+    const rangeCell = document.createElement('span');
+    rangeCell.className = 'num';
+    rangeCell.textContent = `${formatBRLShort(s.from)} – ${formatBRLShort(s.upTo)}`;
+
+    const rateCell = document.createElement('span');
+    rateCell.textContent = (s.rate * 100).toFixed(1).replace('.0', '').replace('.', ',') + '%';
+
+    const baseCell = document.createElement('span');
+    baseCell.textContent = formatBRL(s.base);
+
+    const amtCell = document.createElement('span');
+    amtCell.textContent = formatBRL(s.amount);
+
+    row.append(rangeCell, rateCell, baseCell, amtCell);
+    return row;
+  });
+  container.replaceChildren(...rows);
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const result = evaluateSalary(state);
+  state = result.config;
+
+  // Hero card
+  const pill = el('statusPill');
+  const statusLabels = {
+    exempt: t.statusExempt,
+    simplificado: t.statusSimplificado,
+    legal: t.statusLegal
+  };
+  pill.dataset.status = result.irrfMethod;
+  pill.textContent = statusLabels[result.irrfMethod];
+
+  el('netValue').textContent = formatBRL(result.net);
+  const discPct = formatPct(result.effectiveDiscountRate);
+  const netPct = formatPct(result.netRatio);
+  el('netSub').textContent = `${t.effectiveDiscount.replace('{pct}', discPct)} · ${t.netShare.replace('{pct}', netPct)}`;
+  el('heroInss').textContent = '−' + formatBRL(result.inss.total);
+  el('heroIrrf').textContent = result.irrf > 0 ? '−' + formatBRL(result.irrf) : formatBRL(0);
+  el('heroSavings').textContent = formatBRL(result.savings);
+
+  // Year segmented toggle + presets
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.taxYear));
+  }
+  el('presetMinVal').textContent = formatBRLShort(result.table.minWage);
+  el('presetTetoVal').textContent = formatBRLShort(result.table.inssCeiling);
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    const pVal = btn.dataset.preset === 'min' ? result.table.minWage
+      : btn.dataset.preset === 'teto' ? result.table.inssCeiling
+      : Number(btn.dataset.preset);
+    btn.setAttribute('aria-pressed', String(Math.abs(state.grossSalary - pVal) < 0.01));
+  }
+
+  // Inputs sync
+  const grossEl = el('gross');
+  if (document.activeElement !== grossEl) grossEl.value = String(state.grossSalary);
+  el('grossRange').value = String(Math.min(15000, Math.max(1500, state.grossSalary)));
+
+  const depEl = el('dependents');
+  if (document.activeElement !== depEl) depEl.value = String(state.dependents);
+
+  const otherEl = el('otherDed');
+  if (document.activeElement !== otherEl) otherEl.value = String(state.otherDeductions);
+
+  // Legal vs Simplificado comparison cards
+  const legalWins = result.irrfChosenKey === 'legal';
+  el('cardLegal').dataset.active = String(legalWins);
+  el('cardSimp').dataset.active = String(!legalWins);
+  el('badgeLegal').hidden = !legalWins;
+  el('badgeSimp').hidden = legalWins;
+
+  el('legalDed').textContent = formatBRL(result.legalOption.deduction);
+  el('legalBase').textContent = formatBRL(result.legalOption.base);
+  el('legalTax').textContent = formatBRL(result.legalOption.tax);
+
+  el('simpDed').textContent = formatBRL(result.simplifiedOption.deduction);
+  el('simpBase').textContent = formatBRL(result.simplifiedOption.base);
+  el('simpTax').textContent = formatBRL(result.simplifiedOption.tax);
+
+  // INSS tag & slices
+  el('inssTag').textContent = result.inss.capped
+    ? t.inssCapTag
+    : t.inssActiveTag.replace('{pct}', formatPct(result.inss.effectiveRate));
+  renderSlices(result);
+
+  renderChart(result);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-year]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, taxYear: btn.dataset.year });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    const table = TAX_TABLES[state.taxYear];
+    const p = btn.dataset.preset;
+    const val = p === 'min' ? table.minWage : p === 'teto' ? table.inssCeiling : Number(p);
+    state = normalizeConfig({ ...state, grossSalary: val });
+    saveState();
+    render();
+  };
+}
+
+function updateGross(next) {
+  state = normalizeConfig({ ...state, grossSalary: next });
+  saveState();
+  render();
+}
+
+el('grossDown').onclick = () => updateGross(Math.max(0, state.grossSalary - 250));
+el('grossUp').onclick = () => updateGross(state.grossSalary + 250);
+el('gross').oninput = () => {
+  const v = Number(el('gross').value);
+  if (Number.isFinite(v) && v >= 0) updateGross(v);
+};
+el('gross').onblur = () => { el('gross').value = String(state.grossSalary); };
+el('grossRange').oninput = () => updateGross(Number(el('grossRange').value));
+
+function updateDeps(next) {
+  state = normalizeConfig({ ...state, dependents: next });
+  saveState();
+  render();
+}
+el('depDown').onclick = () => updateDeps(state.dependents - 1);
+el('depUp').onclick = () => updateDeps(state.dependents + 1);
+el('dependents').oninput = () => {
+  const v = Number(el('dependents').value);
+  if (Number.isFinite(v) && v >= 0) updateDeps(v);
+};
+el('dependents').onblur = () => { el('dependents').value = String(state.dependents); };
+
+function updateOther(next) {
+  state = normalizeConfig({ ...state, otherDeductions: next });
+  saveState();
+  render();
+}
+el('otherDown').onclick = () => updateOther(Math.max(0, state.otherDeductions - 100));
+el('otherUp').onclick = () => updateOther(state.otherDeductions + 100);
+el('otherDed').oninput = () => {
+  const v = Number(el('otherDed').value);
+  if (Number.isFinite(v) && v >= 0) updateOther(v);
+};
+el('otherDed').onblur = () => { el('otherDed').value = String(state.otherDeductions); };
+
+// Scrub chart to inspect gross salaries directly
+function scrubSvg(clientX) {
+  const svg = el('curveSvg');
+  if (!svg) return;
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width) return;
+  const svgX = ((clientX - rect.left) / rect.width) * 640;
+  const ratio = Math.max(0, Math.min(1, (svgX - 56) / (640 - 56 - 20)));
+  const gross = Math.round((CHART_MIN + ratio * (CHART_MAX - CHART_MIN)) / 50) * 50;
+  updateGross(gross);
+}
+el('curveSvg').addEventListener('pointerdown', e => scrubSvg(e.clientX));
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = evaluateSalary(state);
+  const methodLabel = res.irrfChosenKey === 'legal' ? t.legalTitle : t.simpTitle;
+  const text = t.summaryTemplate
+    .replace('{year}', state.taxYear)
+    .replace('{gross}', formatBRL(res.gross))
+    .replace('{deps}', String(state.dependents))
+    .replace('{inss}', formatBRL(res.inss.total))
+    .replace('{method}', methodLabel)
+    .replace('{irrf}', formatBRL(res.irrf))
+    .replace('{net}', formatBRL(res.net));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'br-inss-irrf-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
