@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR" data-region="BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="BR INSS &amp; IRRF Net Salary — offline Brazilian CLT payroll calculator with progressive INSS brackets (7.5%–14% up to ceiling) and IRRF legal deductions vs. desconto simplificado comparison (2025–2026).">
+  <meta name="theme-color" content="#1d5c45">
+  <meta name="description" content="Calculadora offline de salário líquido CLT Brasil 2026: tabela progressiva INSS (Portaria MPS/MF nº 13/2026, teto R$ 8.475,55), isenção IRRF até R$ 5.000 e redutor até R$ 7.350 (Lei nº 15.270/2025), comparando Deduções Legais vs. Desconto Simplificado.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="BR INSS &amp; IRRF Net Salary">
-  <meta property="og:description" content="Calculate Brazilian CLT net salary offline with progressive INSS (7.5%–14%) and IRRF comparison (legal deductions vs. desconto simplificado).">
-  <title>BR INSS &amp; IRRF Net Salary</title>
+  <meta property="og:title" content="INSS e IRRF Líquido 2026 (Brasil · CLT)">
+  <meta property="og:description" content="Calcule seu salário líquido CLT 2026 offline com INSS progressivo (7,5%–14%), isenção de IRRF até R$ 5.000 (Lei 15.270/2025) e comparação automática entre Deduções Legais e Desconto Simplificado.">
+  <title>INSS e IRRF Líquido 2026 (Brasil · CLT)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,225 +29,189 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Ir para a calculadora</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">BR INSS &amp; IRRF Net Salary</strong>
-          <span class="region-badge" data-text="regionBadge">BR Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M12 5.5l7 6.5-7 6.5-7-6.5z" fill="none"></path>
+            <circle cx="12" cy="12" r="2.2" fill="none"></circle>
+          </svg>
+          <strong data-text="appName">INSS e IRRF Líquido 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">Portaria MPS/MF 13/2026 · Teto R$ 8.475,55 · Lei 15.270/2025 Isenção R$ 5 mil</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Idioma</label>
+        <select id="langSelect" class="lang-select" aria-label="Idioma">
+          <option value="pt-BR" selected>PT-BR</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="br-inss-irrf-offline.html" data-text="offlineSave" data-title="offlineTitle">Versão offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Sobre</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated monthly net salary</span>
-        <span id="statusPill" class="status-pill" data-status="simplificado">Desconto simplificado wins</span>
-      </div>
-      <div class="hero-metric">
-        <output id="netValue" dir="ltr">R$ 0,00</output>
-        <span id="netSub" class="sub-metric num"></span>
-      </div>
-      <div class="hero-stats">
-        <div class="hero-stat">
-          <span class="muted" data-text="heroInss">INSS</span>
-          <strong id="heroInss" class="num" dir="ltr">−R$ 0,00</strong>
-        </div>
-        <div class="hero-stat">
-          <span class="muted" data-text="heroIrrf">IRRF</span>
-          <strong id="heroIrrf" class="num" dir="ltr">−R$ 0,00</strong>
-        </div>
-        <div class="hero-stat">
-          <span class="muted" data-text="heroSavings">IRRF saved</span>
-          <strong id="heroSavings" class="num accent-text" dir="ltr">R$ 0,00</strong>
-        </div>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">Brasil 2026: INSS 7,5%–14% (Teto R$ 988,09) · IRRF Isento ≤ R$ 5.000 · Redutor R$ 5.000,01–R$ 7.350</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Resumo Salarial">
+      <div class="ms-item"><span data-text="msNet">Líquido</span><strong id="msNetVal">R$ 4.498,49</strong></div>
+      <div class="ms-item"><span data-text="msInss">INSS</span><strong id="msInssVal">R$ 501,51</strong></div>
+      <div class="ms-item"><span data-text="msIrrf">IRRF</span><strong id="msIrrfVal">R$ 0,00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="yearLabel">Official tax &amp; INSS table</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-year="2026" data-text="year2026">2026 (Lei 15.270 · R$ 5k exempt)</button>
-          <button type="button" class="mode-btn" data-year="2025" data-text="year2025">2025 (May+ baseline)</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Salário Bruto, Dependentes e Tabela (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Restaurar</button>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="gross" class="label" data-text="grossLabel">Monthly gross salary (BRL)</label>
-        <div class="stepper">
-          <button id="grossDown" type="button" aria-label="-250">−250</button>
-          <input id="gross" type="number" inputmode="decimal" min="0" max="100000" step="50" value="6000">
-          <button id="grossUp" type="button" aria-label="+250">+250</button>
+        <div class="preset-row" role="group" aria-label="Cenários rápidos">
+          <button type="button" class="chip" data-preset="minWage2026" data-text="presetMin">R$ 1.621 · Mínimo</button>
+          <button type="button" class="chip" data-preset="exempt5k" data-text="preset5k">R$ 5.000 · Isento</button>
+          <button type="button" class="chip" data-preset="tetoInss" data-text="presetTeto">R$ 8.475,55 · Teto</button>
+          <button type="button" class="chip" data-preset="high15k" data-text="preset15k">R$ 15.000 · 27,5%</button>
         </div>
-        <input id="grossRange" type="range" min="1500" max="15000" step="50" value="6000" aria-label="Gross salary slider">
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="presetsLabel">Quick gross salary presets</span>
-        <div class="preset-row" role="group">
-          <button type="button" class="pill-sm" data-preset="min"><span id="presetMinVal">R$ 1.621</span> <small data-text="presetMin">Min. wage</small></button>
-          <button type="button" class="pill-sm" data-preset="3500"><span>R$ 3.500</span></button>
-          <button type="button" class="pill-sm" data-preset="5000"><span>R$ 5.000</span></button>
-          <button type="button" class="pill-sm" data-preset="teto"><span id="presetTetoVal">R$ 8.476</span> <small data-text="presetTeto">INSS cap</small></button>
-          <button type="button" class="pill-sm" data-preset="12000"><span>R$ 12.000</span></button>
-        </div>
-      </div>
-
-      <div class="num-grid">
-        <div class="field">
-          <label for="dependents" class="label" data-text="depLabel">IRRF dependents</label>
-          <div class="stepper">
-            <button id="depDown" type="button" aria-label="-1">−1</button>
-            <input id="dependents" type="number" inputmode="numeric" min="0" max="20" step="1" value="0">
-            <button id="depUp" type="button" aria-label="+1">+1</button>
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="grossMonthlySalaryBrl" data-text="lblGross">Salário Bruto Mensal (BRL)</label>
+            <input id="grossMonthlySalaryBrl" name="grossMonthlySalaryBrl" type="text" inputmode="decimal" autocomplete="off" value="5000.00">
+            <small class="hint" data-text="hintGross">Valor mensal bruto CLT (0.00–100000.00, use ponto decimal, sem separador de milhar).</small>
+          </div>
+          <div class="field">
+            <label for="dependents" data-text="lblDependents">Dependentes IRRF (0–20)</label>
+            <input id="dependents" name="dependents" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintDependents">Dedução legal de R$ 189,59 por dependente.</small>
+          </div>
+          <div class="field">
+            <label for="otherDeductionsBrl" data-text="lblOtherDed">Outras Deduções Legais (BRL)</label>
+            <input id="otherDeductionsBrl" name="otherDeductionsBrl" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintOtherDed">Ex.: pensão alimentícia judicial ou previdência privada PGBL em folha (0–50000.00).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="taxYear" data-text="lblTaxYear">Tabela Oficial (INSS e IRRF)</label>
+            <select id="taxYear" name="taxYear">
+              <option value="2026" data-text="optYear2026" selected>2026 — Portaria 13/2026 + Lei 15.270 (Isenção R$ 5 mil)</option>
+              <option value="2025" data-text="optYear2025">2025 — Portaria 6/2025 (Padrão Mai/2025)</option>
+            </select>
+            <small class="hint" data-text="hintTaxYear">Compare a isenção/redutor 2026 (Lei 15.270/2025) com a referência 2025.</small>
           </div>
         </div>
 
-        <div class="field">
-          <label for="otherDed" class="label" data-text="otherDedLabel">Other legal deductions (BRL)</label>
-          <div class="stepper">
-            <button id="otherDown" type="button" aria-label="-100">−100</button>
-            <input id="otherDed" type="number" inputmode="decimal" min="0" max="50000" step="50" value="0">
-            <button id="otherUp" type="button" aria-label="+100">+100</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Salvar neste navegador</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Limpar dados salvos</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirmar limpeza?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancelar</button>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="card compare-card">
-      <div class="section-head">
-        <h2 class="section-title" data-text="compareTitle">IRRF: Legal Deductions vs. Desconto Simplificado</h2>
-      </div>
-      <div class="compare-grid">
-        <article id="cardLegal" class="cmp-box" data-active="false">
-          <div class="cmp-top">
-            <div>
-              <strong data-text="legalTitle">Legal Deductions</strong>
-              <small data-text="legalSub">INSS + dependents + other</small>
-            </div>
-            <span id="badgeLegal" class="win-badge" data-text="badgeApplied" hidden>Applied</span>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Estimativa de Salário Líquido</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copiar</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Exportar CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Compartilhar</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Imprimir A4</button>
           </div>
-          <dl class="cmp-dl">
-            <div><dt data-text="lblDeduction">Deduction</dt><dd id="legalDed" class="num" dir="ltr">R$ 0,00</dd></div>
-            <div><dt data-text="lblBase">Taxable base</dt><dd id="legalBase" class="num" dir="ltr">R$ 0,00</dd></div>
-            <div><dt data-text="lblIrrfDue">IRRF due</dt><dd id="legalTax" class="num" dir="ltr">R$ 0,00</dd></div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiNet">Salário Líquido Mensal</span>
+            <strong id="kpiNetVal" class="kpi-value">R$ 4.498,49</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiInss">Desconto INSS</span>
+            <strong id="kpiInssVal" class="kpi-value">R$ 501,51</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiIrrf">Desconto IRRF</span>
+            <strong id="kpiIrrfVal" class="kpi-value">R$ 0,00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSavings">Economia no IRRF</span>
+            <strong id="kpiSavingsVal" class="kpi-value">R$ 23,78</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Detalhamento Oficial INSS e IRRF (2026)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowGross">Salário Bruto Mensal</dt><dd id="rowGrossVal">—</dd></div>
+            <div><dt data-text="rowInssSlice1">INSS Faixa 1 (7,5%)</dt><dd id="rowInssSlice1Val">—</dd></div>
+            <div><dt data-text="rowInssSlice2">INSS Faixa 2 (9,0%)</dt><dd id="rowInssSlice2Val">—</dd></div>
+            <div><dt data-text="rowInssSlice3">INSS Faixa 3 (12,0%)</dt><dd id="rowInssSlice3Val">—</dd></div>
+            <div><dt data-text="rowInssSlice4">INSS Faixa 4 (14,0%)</dt><dd id="rowInssSlice4Val">—</dd></div>
+            <div><dt data-text="rowInssTotal">INSS Total (Alíquota Efetiva)</dt><dd id="rowInssTotalVal">—</dd></div>
+            <div><dt data-text="rowLegalDed">Deduções Legais (INSS + Dep. + Outras)</dt><dd id="rowLegalDedVal">—</dd></div>
+            <div><dt data-text="rowLegalIrrf">IRRF por Deduções Legais (após redutor)</dt><dd id="rowLegalIrrfVal">—</dd></div>
+            <div><dt data-text="rowSimpDed">Desconto Simplificado (Fixo R$ 607,20)</dt><dd id="rowSimpDedVal">—</dd></div>
+            <div><dt data-text="rowSimpIrrf">IRRF por Desconto Simplificado (após redutor)</dt><dd id="rowSimpIrrfVal">—</dd></div>
+            <div><dt data-text="rowIrrfMethod">Regime de IRRF Aplicado</dt><dd id="rowIrrfMethodVal">—</dd></div>
+            <div><dt data-text="rowIrrfReducer">Redutor Lei 15.270/2025 Aplicado</dt><dd id="rowIrrfReducerVal">—</dd></div>
+            <div><dt data-text="rowTotalDiscounts">Total de Descontos (INSS + IRRF)</dt><dd id="rowTotalDiscountsVal">—</dd></div>
+            <div><dt data-text="rowNet">Salário Líquido Estimado</dt><dd id="rowNetVal">—</dd></div>
           </dl>
-        </article>
+        </div>
 
-        <article id="cardSimp" class="cmp-box" data-active="false">
-          <div class="cmp-top">
-            <div>
-              <strong data-text="simpTitle">Desconto Simplificado</strong>
-              <small data-text="simpSub">Flat R$ 607.20 alternative</small>
-            </div>
-            <span id="badgeSimp" class="win-badge" data-text="badgeApplied" hidden>Applied</span>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Área de transferência bloqueada — selecione e copie o texto abaixo:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
           </div>
-          <dl class="cmp-dl">
-            <div><dt data-text="lblDeduction">Deduction</dt><dd id="simpDed" class="num" dir="ltr">R$ 0,00</dd></div>
-            <div><dt data-text="lblBase">Taxable base</dt><dd id="simpBase" class="num" dir="ltr">R$ 0,00</dd></div>
-            <div><dt data-text="lblIrrfDue">IRRF due</dt><dd id="simpTax" class="num" dir="ltr">R$ 0,00</dd></div>
-          </dl>
-        </article>
-      </div>
-    </section>
-
-    <section class="card inss-card">
-      <div class="section-head">
-        <h2 class="section-title" data-text="inssTitle">Progressive INSS Breakdown (7.5% – 14%)</h2>
-        <span id="inssTag" class="tag-pill num"></span>
-      </div>
-      <div class="slice-table" role="table" aria-label="Progressive INSS slices">
-        <div class="slice-row slice-head" role="row">
-          <span role="columnheader" data-text="colBracket">Bracket</span>
-          <span role="columnheader" data-text="colRate">Rate</span>
-          <span role="columnheader" data-text="colBase">Slice base</span>
-          <span role="columnheader" data-text="colContrib">INSS</span>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-        <div id="inssSlices"></div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="section-title" data-text="chartTitle">Net Take-Home Curve (R$ 1.5k – R$ 15k)</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendNet">Net salary</span></span>
-          <span class="leg-item"><i class="swatch swatch-gross"></i><span data-text="chartLegendGross">100% gross</span></span>
-        </div>
-      </div>
-
-      <div class="svg-wrap">
-        <svg id="curveSvg" viewBox="0 0 640 220" role="img" aria-label="Net salary curve"></svg>
-      </div>
-
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base Legal (2026) e Limites de Escopo</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.gov.br/previdencia/pt-br" target="_blank" rel="noopener noreferrer">Ministério da Previdência Social — Portaria Interministerial MPS/MF nº 13/2026 (Tabela Progressiva INSS 2026, Teto R$ 8.475,55)</a></li>
+        <li><a href="https://www.gov.br/receitafederal/pt-br" target="_blank" rel="noopener noreferrer">Receita Federal do Brasil — Lei nº 15.270/2025 (Isenção de IRRF até R$ 5.000 e Redutor Progressivo até R$ 7.350 em 2026)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Sobre</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>br-inss-irrf-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="br-inss-irrf.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Atualizações automáticas online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Verificar atualizações</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-inss-irrf&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

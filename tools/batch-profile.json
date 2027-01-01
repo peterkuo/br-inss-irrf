@@ -1,0 +1,59 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "BR-BRL-GROSS: Strict non-negative BRL monthly salary parser (0.00..100000.00, 2 decimal places / centavos, ungrouped, unsigned)",
+      "regional": true
+    },
+    "grossMonthlySalaryField": {
+      "kind": "field",
+      "basis": "Monthly CLT gross salary in BRL (0.00..100000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "dependentsField": {
+      "kind": "field",
+      "basis": "IRRF dependents count (integer 0..20, R$ 189.59 each)",
+      "regional": true
+    },
+    "otherDeductionsField": {
+      "kind": "field",
+      "basis": "Other legal payroll deductions in BRL (0.00..50000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "taxYearField": {
+      "kind": "field",
+      "basis": "Official tax & INSS table year enum (2026 / 2025)",
+      "regional": true
+    },
+    "irrfExempt5000Cliff": {
+      "kind": "boundary",
+      "basis": "Lei 15.270/2025 2026 IRRF exemption ceiling at R$ 5,000.00: <=5,000.00 -> R$ 0.00; >5,000.00 enters linear taper",
+      "regional": true
+    },
+    "inssCeilingCliff": {
+      "kind": "boundary",
+      "basis": "Portaria MPS/MF 13/2026 INSS ceiling at R$ 8,475.55: capped at max R$ 988.09",
+      "regional": true
+    }
+  }
+}

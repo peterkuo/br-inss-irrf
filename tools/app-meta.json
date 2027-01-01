@@ -1,0 +1,64 @@
+{
+  "slug": "br-inss-irrf",
+  "region": "BR",
+  "modelFamily": "M18",
+  "defaultLang": "pt-BR",
+  "themeColor": "#1d5c45",
+  "bgColor": "#f5f3ec",
+  "displayNameEn": "BR INSS & IRRF Net Salary (Brazil)",
+  "displayNameZh": "巴西 INSS 與 IRRF 實領試算",
+  "shortName": "INSS & IRRF",
+  "descriptionEn": "Calculate Brazilian CLT net salary offline with 2026 progressive INSS (Portaria MPS/MF 13/2026, ceiling R$ 8,475.55), Lei 15.270/2025 IRRF exemption up to R$ 5,000 and taper to R$ 7,350, plus Legal Deductions vs. Desconto Simplificado comparison.",
+  "langs": ["pt-BR", "en", "zh-TW"],
+  "presets": {
+    "minWage2026": {
+      "grossMonthlySalaryBrl": "1621.00",
+      "dependents": "0",
+      "otherDeductionsBrl": "0.00",
+      "taxYear": "2026"
+    },
+    "exempt5k": {
+      "grossMonthlySalaryBrl": "5000.00",
+      "dependents": "0",
+      "otherDeductionsBrl": "0.00",
+      "taxYear": "2026"
+    },
+    "tetoInss": {
+      "grossMonthlySalaryBrl": "8475.55",
+      "dependents": "0",
+      "otherDeductionsBrl": "0.00",
+      "taxYear": "2026"
+    },
+    "high15k": {
+      "grossMonthlySalaryBrl": "15000.00",
+      "dependents": "0",
+      "otherDeductionsBrl": "0.00",
+      "taxYear": "2026"
+    }
+  },
+  "directoryNames": {
+    "en": "BR INSS & IRRF Net Salary (Brazil)",
+    "zh-TW": "巴西 INSS 與 IRRF 實領試算",
+    "zh-CN": "巴西 INSS 与 IRRF 实领计算",
+    "ja": "ブラジル INSS・IRRF 手取り計算",
+    "ko": "브라질 INSS·IRRF 실수령액 계산기",
+    "es": "Sueldo neto INSS e IRRF (Brasil)",
+    "pt": "INSS e IRRF Líquido (Brasil)",
+    "fr": "Salaire net INSS et IRRF (Brésil)",
+    "de": "Nettogehalt INSS & IRRF (Brasilien)",
+    "it": "Stipendio netto INSS e IRRF (Brasile)",
+    "ru": "Чистая зарплата INSS и IRRF (Бразилия)",
+    "tr": "INSS ve IRRF Net Maaş (Brezilya)",
+    "ar": "صافي الراتب INSS وIRRF (البرازيل)",
+    "hi": "ब्राज़ील INSS और IRRF शुद्ध वेतन कैलकुलेटर",
+    "bn": "ব্রাজিল INSS ও IRRF নিট বেতন ক্যালকুলেটর",
+    "id": "Gaji Bersih INSS & IRRF (Brasil)",
+    "vi": "Tính lương ròng INSS & IRRF (Brazil)",
+    "th": "คำนวณเงินเดือนสุทธิ INSS & IRRF (บราซิล)"
+  },
+  "lawScopeZh": "巴西 2026 年 CLT 月薪實領試算：Portaria MPS/MF nº 13/2026 累進 INSS（7.5%–14%，基本薪資 R$1,621、天花板 R$8,475.55／上限 R$988.09）、Lei nº 15.270/2025 所得稅免徵（≤ R$5,000）與線性遞減減免（R$5,000.01–R$7,350）、法定扣除 vs. 簡易扣除 R$607.20 自動擇優與 2025 基線對照",
+  "taskSummaryZh": "巴西 CLT 月薪 INSS 累進扣繳、IRRF 2026 免稅／減免與法定 vs. 簡易扣除自動擇優即時試算、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，360px 手機首屏即見 3 項核心指標（實領月薪、INSS、IRRF）零溢位零截斷與完整明細",
+  "phoneReasonZh": "行動裝置快速核對巴西 2026 CLT 薪資單 INSS 累進級距、R$5,000 免稅門檻與法定／簡易扣除差額",
+  "desktopReasonZh": "桌面瀏覽器核對 Portaria 13/2026 與 Lei 15.270/2025 官方扣繳明細、比較 2026 vs 2025 稅表並匯出 CSV 或列印 A4"
+}

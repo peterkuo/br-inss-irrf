@@ -60,3 +60,9 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs br-inss-irrf
 - **公關佇列**：已透過 `publish-app.mjs br-inss-irrf --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 (`calculator-kit v1.2` / `v1.1.0-shell` + T3-LOW 法規修復)
+- **版本**：`v003`（[test-profile.json](../tools/test-profile.json) 已確認並綁定 `v003`）。
+- **核心升級**：升級至鎖定殼層 `v1.1.0-shell`（`shell.lock.json` 驗簽）與單一真相引擎 `tools/calculator-kit/descriptor.json` → `calc-descriptor.js` + `calc.js`（純整數分 BigInt `HALF_UP` 運算，徹底消除浮點數 `Number.EPSILON` 誤差）。
+- **法規修復（T3-LOW #8）**：修復 2026 最低薪資 `R$ 1,621.00` INSS 進位誤差（`R$ 121.57` → 正確 `R$ 121.58`，實領 `R$ 1,499.42`）；擴增至 34 筆獨立手算 Oracle（`tools/oracles/compact.json` → `index.json` + `r230-probes.json`），涵蓋 Portaria MPS/MF nº 13/2026、Lei nº 15.270/2025 及 2025 基線全數邊界；`docs/LAW-SPEC.md` 晉升為 `R0-VERIFIED`。
+- **介面與語系**：葡／英／繁三語（預設 `pt-BR`，支援 `en`、`zh-TW`），保留 18 語 `tools/directory-names.json`，含 360px 手機首屏三指標摘要列、CSV 匯出、A4 列印與 opt-in 本機儲存。

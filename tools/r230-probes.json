@@ -1,0 +1,197 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "5,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "10000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "1621.00",
+        162100
+      ],
+      [
+        "5000.00",
+        500000
+      ],
+      [
+        "8475.55",
+        847555
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "5000.123",
+        null
+      ]
+    ],
+    "basis": "BR-BRL-GROSS: Strict non-negative BRL monthly salary parser (0.00..100000.00, 2 decimal places / centavos, ungrouped, unsigned)"
+  },
+  "fields": {
+    "grossMonthlySalaryField": {
+      "field": "grossMonthlySalaryBrl",
+      "outputId": "netSalaryBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1621.00",
+        149942
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "100000.01",
+          null
+        ],
+        [
+          "5,000.00",
+          null
+        ],
+        [
+          "5000.123",
+          null
+        ]
+      ],
+      "basis": "Monthly CLT gross salary in BRL (0.00..100000.00, ungrouped, <=2dp)"
+    },
+    "dependentsField": {
+      "field": "dependents",
+      "outputId": "dependentDeductionBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2",
+        37918
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "21",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "IRRF dependents count (integer 0..20, R$ 189.59 each)"
+    },
+    "otherDeductionsField": {
+      "field": "otherDeductionsBrl",
+      "outputId": "legalDeductionBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "500.00",
+        100151
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-10.00",
+          null
+        ],
+        [
+          "50000.01",
+          null
+        ],
+        [
+          "1,000.00",
+          null
+        ]
+      ],
+      "basis": "Other legal payroll deductions in BRL (0.00..50000.00, ungrouped, <=2dp)"
+    },
+    "taxYearField": {
+      "field": "taxYear",
+      "outputId": "irrfBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2025",
+        31289
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "2024",
+          null
+        ],
+        [
+          "2027",
+          null
+        ]
+      ],
+      "basis": "Official tax & INSS table year enum (2026 / 2025)"
+    }
+  },
+  "boundaries": {
+    "irrfExempt5000Cliff": {
+      "field": "grossMonthlySalaryBrl",
+      "outputId": "irrfBrl",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "4999.99",
+        0
+      ],
+      "at": [
+        "5000.00",
+        0
+      ],
+      "after": [
+        "5500.00",
+        19047
+      ],
+      "basis": "Lei 15.270/2025 2026 IRRF exemption ceiling at R$ 5,000.00: <=5,000.00 -> R$ 0.00; >5,000.00 enters linear taper"
+    },
+    "inssCeilingCliff": {
+      "field": "grossMonthlySalaryBrl",
+      "outputId": "inssBrl",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "8475.00",
+        98801
+      ],
+      "at": [
+        "8475.55",
+        98809
+      ],
+      "after": [
+        "9000.00",
+        98809
+      ],
+      "basis": "Portaria MPS/MF 13/2026 INSS ceiling at R$ 8,475.55: capped at max R$ 988.09"
+    }
+  }
+}

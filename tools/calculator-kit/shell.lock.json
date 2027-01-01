@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "br-inss-irrf",
+  "defaultLang": "pt-BR",
+  "accent": "#1d5c45",
+  "accentSoft": "#e4efe9",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "44ab402f9d97f0dd4aa98259f2cb7d12de24380f6ea6942ae10c8e603bfb9460",
+    "site.js": "c8bb112450620b8772fe9930c289db36f2376e5afe50adda0dd3124f53ef2f84",
+    "download.js": "4691f27f145d07469b056e5d4149846381f6c69e7b83e0cf2dcf98b767c546a7",
+    "style.css": "92cd1ef4631ef603c55930ff102c55c46179a00b073d702b1f61f830101b243b"
+  }
+}

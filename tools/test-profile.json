@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v003",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "巴西 2026 年 CLT 月薪實領試算：Portaria MPS/MF nº 13/2026 累進 INSS（7.5%–14%，天花板 R$8,475.55／上限 R$988.09）、Lei nº 15.270/2025 IRRF 免稅（≤ R$5,000）與線性減免（R$5,000.01–R$7,350）、法定扣除 vs. Desconto Simplificado（R$607.20）自動擇優之葡英繁三語桌機雙欄、手機觸控與 A4 列印",
+      "reason": "一般全裝置法規試算工具，支援桌機鍵鼠、手機觸控與離線單檔",
+      "version": "R219 r3"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "br-inss-irrf-2026",
+      "name": "輸入月薪毛額、扶養親屬人數、其他法定扣除與年度（2026/2025），即時試算 INSS 四段累進、IRRF 法定 vs. 簡易扣除擇優、Lei 15.270 減免與實領月薪，並匯出 CSV／列印 A4",
+      "sources": [
+        "devices"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": { "min": [360, 740], "sample": [390, 844], "max": [1024, 1366] },
+          "dpr": [1],
+          "minimum": "觸控目標 ≥ 44px，360px 手機首屏即見實領月薪、INSS 與 IRRF 三項摘要零溢位",
+          "fallback": "保留完整數值輸入、四組預設與純文字複製區",
+          "reason": "巴西 CLT 上班族與人資於手機即時核對薪資單與 2026 R$5,000 免稅新制"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": { "min": [740, 360], "sample": [844, 390], "max": [1366, 1024] },
+          "dpr": [1],
+          "minimum": "橫向旋轉後無水平溢位或遮擋，所有按鈕熱區 ≥ 36px",
+          "fallback": "保留垂直捲動與完整輸入結果對應",
+          "reason": "行動裝置橫向檢視與平板分割畫面"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": ["mouse", "keyboard"],
+          "hardware": [],
+          "orientation": "any",
+          "css": { "min": [640, 480], "sample": [1280, 800], "max": [1920, 1080] },
+          "dpr": [1],
+          "minimum": "1280×800 雙欄清晰呈現輸入、四項 KPI、法定 vs 簡易扣除對照與 INSS 四段明細，支援 CSV 與 A4 列印",
+          "fallback": "窄視窗自動退回單欄堆疊，保留全部功能",
+          "reason": "桌面瀏覽器核對 Portaria 13/2026 與 Lei 15.270/2025 細節並存檔"
+        }
+      ]
+    }
+  ]
+}

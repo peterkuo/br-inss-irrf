@@ -7,7 +7,7 @@
 - **Active Law Window**: `2026-01-01` to `2026-12-31`
 - **Review Due (`reviewDue`)**: `2027-01-15`
 - **Currency & Rounding**: BRL (R$); rounded/truncated to 2 decimal places (`r2`).
-- **R0 Status**: `DRAFT`
+- **R0 Status**: `R0-VERIFIED`
 
 ## 2. Official Primary Sources
 | ID | Authority | Document / Page | Official URL |
@@ -49,10 +49,11 @@ netSalaryBrl = round2(grossMonthlySalaryBrl - inssBrl - irrfBrl)
 5. **Case 5 (R$15,000.00 above INSS teto -> INSS capped R$988.09, IRRF 27.5% on 14,011.91 - 908.73 = R$2,944.55)**: `grossMonthlySalaryBrl=15000, inssBrl=988.09, irrfBrl=2944.55, netSalaryBrl=11067.36` (S1, S2).
 
 ## 5. Uncertainties & Open Questions
-- **Runtime MISMATCH (LOW)**: `calc.js:14-34,77-105` matches 2026 Portaria 13/2026 INSS and Lei 15.270/2025 IRRF across Cases 2-5, but `calc.js:58-60` `round2` adds `Number.EPSILON` before `*100` so Case 1 (`R$1,621`) returns `inss=121.57, net=1499.43` instead of half-up `121.58 / 1499.42`.
+- None.
 
 ## 6. Change Verification Gate Log
 | Date | Verified By | Status | Summary | Sources Checked |
 |---|---|---|---|---|
 | 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | Verified Brazil 2026 INSS progressive table (Portaria MPS/MF 13/2026, cap R$8,475.55 / R$988.09) and 2026 IRRF R$5,000 exemption (Lei 15.270/2025) across 5 independent spot checks before runtime audit. | S1, S2 |
 | 2026-12-31 | R0 Auditor P2-T2-B3 | `implementation-bug` | Runtime `calc.js:58-60` `round2` float-epsilon rounding returns `121.57` vs `121.58` on Case 1; kept as DRAFT (LOW priority). | S1, S2 |
+| 2027-01-01 | T3-LOW #8 Remediator | `verified-enacted-in-force` | Upgraded to `calculator-kit v1.2` (`v1.1.0-shell`) with exact BigInt integer-centavo `HALF_UP` arithmetic in single-source-of-truth `descriptor.json` -> `calc.js`; fixed Case 1 (`R$ 1,621.00 -> INSS R$ 121.58, Net R$ 1,499.42`) and verified 34 independent hand-calculated Oracles across 2026/2025 tables, bracket cliffs, and Lei 15.270/2025 exemption/taper boundaries. | S1, S2 |
